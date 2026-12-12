@@ -5,13 +5,49 @@
   "description": "ecela oyun alanı ve kafeterya adisyon uygulaması",
   "author": "ecela",
   "main": "main.js",
-  "scripts": { "start": "electron .", "win": "electron-builder --win --publish never", "mac": "electron-builder --mac --publish never" },
-  "devDependencies": { "electron": "45.5.0", "electron-builder": "26.18.0" },
+  "scripts": {
+    "start": "electron .",
+    "win": "electron-builder --win --publish never",
+    "mac": "electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
   "build": {
     "appId": "com.ecela.adisyon",
-    "files": ["index.html", "main.js"],
-    "directories": { "output": "dist" },
-    "win": { "target": "nsis", "icon": "build/icon.png" },
-    "mac": { "target": { "target": "dmg", "arch": ["universal"] }, "icon": "build/icon.png", "identity": "-", "hardenedRuntime": false }
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "ecela-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": {
+        "target": "dmg",
+        "arch": [
+          "universal"
+        ]
+      },
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "appsheetr",
+      "repo": "ecela-guncelleme",
+      "releaseType": "release"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12"
   }
 }

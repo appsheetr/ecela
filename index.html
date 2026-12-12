@@ -48,6 +48,8 @@ let pend;const ask=(m,fn)=>{$('dct').textContent=m;pend=fn;$('dc').showModal()};
 $('ok').onclick=()=>{$('dc').close();pend()};
 function fis(ad,l,t){$('fis').innerHTML=`<h2>ecela</h2><p>Oyun Parkı & Kafe<br>${new Date(t).toLocaleString('tr-TR')}<br>${esc(ad)}</p>${l.map(x=>`<div class="line"><span>${x.q} × ${esc(x.n)}</span><span>${tl(x.f*x.q)}</span></div>`).join('')}<h2>Toplam: ${tl(total(l))}</h2><p>Mali değeri yoktur. Teşekkür ederiz.</p>`;
 $('fisb').innerHTML=(location.protocol=='file:'?'<button type="button" class="p" onclick="$(\'print\').innerHTML=$(\'fis\').innerHTML;window.print()">Yazdır</button>':'<small>Yazdırma, bilgisayara indirilen sürümde çalışır.</small>')+'<button type="button" data-a="cancel">Kapat</button>';$('dfis').showModal()}
+const upd={cur:'',msg:'',ok:false},say=m=>{upd.msg=m;const e=$('upmsg');if(e)e.textContent=m};
+if(window.ecela){window.ecela.version().then(v=>{upd.cur=v;render()});window.ecela.onProgress(p=>say('İndiriliyor: %'+p))}
 function save(){try{localStorage.ecela=JSON.stringify(S)}catch(e){}render()}
 const sale=(key,ad)=>{const l=bill(key);if(l.length)S.sales.push({t:Date.now(),f:total(l),ad,l});delete S.bills[key]};
 const btn=(a,l,c='')=>`<button type="button" class="${c}" data-a="${a}">${arm==a?'Onayla: '+l:l}</button>`;
@@ -84,6 +86,7 @@ if(tab=='Ürünler')h=`<h2>Ürünler</h2><form id="prod">${inp('n','Ürün adı'
 S.prod.map((p,i)=>`<div class="card"><b>${esc(p.n)}</b><br>${tl(p.f)}<br><small>${esc(p.a)}</small><br>${btn('rm|'+i,'Sil')}</div>`).join('')+'</div>';
 if(tab=='Ayarlar')h=`<h2>Ayarlar</h2><form id="set">${[['half','Yarım saat ücreti'],['play','Saatlik ücret'],['masa','Masa sayısı']].map(([k,l])=>`<label>${l} <input name="${k}" type="number" min="1" required value="${S[k]}"></label>`).join('')}<button class="p">Ayarları kaydet</button></form>`;
 if(tab=='Ayarlar')h+=`<h2>Yedekleme</h2><div class="row">${btn('backup','Yedek al')}<label>Yedekten geri yükle <input type="file" id="restore" accept=".json"></label></div>`;
+if(tab=='Ayarlar'&&window.ecela)h+=`<h2>Güncelleme</h2><p>Yüklü sürüm: ${esc(upd.cur)}</p><div class="row">${btn('upcheck','Güncellemeleri denetle')}${upd.ok?btn('upinstall','İndir ve kur','p'):''}</div><p id="upmsg">${esc(upd.msg)}</p>`;
 $('app').innerHTML=h;tick();
 }
 function tick(){document.querySelectorAll('[data-k]').forEach(c=>{const k=S.kids[c.dataset.k],r=k.e-Date.now(),a=Math.abs(r)/1000|0;
@@ -110,6 +113,8 @@ if(c=='fis')return fis(who(),bill(sel),Date.now());
 if(c=='rfis'){const x=S.sales.find(x=>x.t==i);return fis(x.ad,x.l,x.t)}
 const run=()=>{
 if(c=='backup'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));l.download='ecela-yedek-'+new Date().toISOString().slice(0,10)+'.json';l.click()}
+if(c=='upcheck'){upd.ok=false;say('Denetleniyor…');window.ecela.check().then(r=>{upd.ok=r.ok;upd.msg=r.msg;render()})}
+if(c=='upinstall'){say('İndiriliyor…');window.ecela.install().then(m=>m&&say(m))}
 if(c=='menu')S.closed=!S.closed;if(c=='tab')tab=v;if(c=='masa')sel=i;
 if(c=='area'){area=area==v?'':v;sel=0}
 if(c=='theme')S.dark=!S.dark;
@@ -124,7 +129,7 @@ if(c=='rm')S.prod.splice(i,1);
 if(c=='ext'){const k=S.kids[i];k.e=Math.max(k.e,Date.now())+1800000;add('k'+k.id,'Oyun +30 dk',S.half)}
 if(c=='end'){const k=S.kids.splice(i,1)[0];sale('k'+k.id,k.n);if(sel=='k'+k.id)sel=0}
 save()};
-const M={add:()=>`${S.prod[i].n} (${tl(S.prod[i].f)}) ürünü ${who()} hesabına eklenecek.`,
+const M={upinstall:()=>'Yeni sürüm indirilecek, uygulama kapanıp kendiliğinden kurulacak ve yeniden açılacak. Kayıtlar silinmez; yine de önce yedek almanız önerilir.',add:()=>`${S.prod[i].n} (${tl(S.prod[i].f)}) ürünü ${who()} hesabına eklenecek.`,
 del:()=>`${who()} hesabından 1 adet ${bill(sel)[i].n} çıkarılacak (${tl(bill(sel)[i].f)}).`,
 ext:()=>`${S.kids[i].n} için süre 30 dakika uzatılacak ve hesabına ${tl(S.half)} eklenecek.`,
 end:()=>`${S.kids[i].n} çıkış yapacak. Tahsil edilecek tutar ${tl(total(bill('k'+S.kids[i].id)))}. Hesap kapanır ve geri alınamaz.`,
