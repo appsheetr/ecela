@@ -1,0 +1,4 @@
+node_modules/
+dist/
+ecela-yedek-*.json
+.DS_Store

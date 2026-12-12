@@ -1,0 +1,19 @@
+name: ecela kurulum dosyalari
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{os: windows-latest, cmd: win, file: exe}, {os: macos-latest, cmd: mac, file: dmg}]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: {node-version: 24}
+      - run: npm ci
+      - run: npm run ${{ matrix.cmd }}
+      - uses: actions/upload-artifact@v6
+        with: {name: "ecela-${{ matrix.cmd }}", path: "dist/*.${{ matrix.file }}", retention-days: 3}
