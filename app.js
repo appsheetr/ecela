@@ -35,6 +35,7 @@ let area = '';
 let sel = 0;
 let arm = '';
 let kidTab = 'ok';
+let kidSearch = '';
 let repMode = 'day';
 let repStart = '';
 let repEnd = '';
@@ -374,7 +375,7 @@ function render() {
 
   document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
   const logo = $('logo');
-if (logo) logo.src = S.dark ? 'image/logo/logo-seffaf.png' : 'image/logo/logo-beyaz.jpeg';
+if (logo) logo.src = S.dark ? 'image/logo/genel-logo-seffaf.png' : 'image/logo/genel-logo-beyaz.jpeg';
  
 
   $('areas').innerHTML = tab == 'Anasayfa'
@@ -400,7 +401,9 @@ if (logo) logo.src = S.dark ? 'image/logo/logo-seffaf.png' : 'image/logo/logo-be
         btn('newkid', '+ Kayıt Aç', 'p') +
         '<div class="kid-tabs">' +
         kTabs.map(([g, t]) => btn('ktab|' + g, `${t} <small id="kn-${g}">(0)</small>`, kidTab == g ? 'p' : '')).join('') +
-        '</div></div></div><div class="grid" id="kid-list"></div>';
+        '</div>' +
+`<input type="search" id="kid-search" placeholder="🔍 Çocuk adı ara…" aria-label="Çocuk adı ara" value="${esc(kidSearch)}">` +
+'</div></div><div class="grid" id="kid-list"></div>';
     }
 
     if (area == 'c') {
@@ -750,7 +753,10 @@ function tick() {
   const list = $('kid-list');
   if (!list) return;
 
-  const items = S.kids.map((k, i) => ({ k, i, g: grp(k) })).filter(x => x.g == kidTab);
+  const q = kidSearch.trim().toLocaleLowerCase('tr-TR');
+const items = S.kids
+  .map((k, i) => ({ k, i, g: grp(k) }))
+  .filter(x => q ? String(x.k.n).toLocaleLowerCase('tr-TR').includes(q) : x.g == kidTab);
 
   const want = items.map(x => `
     <div class="card kid-card ${x.g == 'late' ? 'late' : x.g == 'warn' ? 'warn' : ''}" data-k="${x.i}">
@@ -1546,6 +1552,12 @@ const capWords = s =>
 document.addEventListener('input', e => {
   const el = e.target;
   if (!el || el.tagName != 'INPUT') return;
+
+  if (el.id == 'kid-search') {
+  kidSearch = el.value;
+  tick();
+  return;
+}
 
   if (el.id == 'kf-name') {
     kidQName = el.value;
