@@ -638,3 +638,16 @@ dialog:not(#dfis):not(#dadisyon) button[data-a="cancel"]:not(.modal-close) {
 :root[data-theme=light] .top-right {
   background: #fff !important;
 }
+
+@media screen and (max-width: 700px) {
+  body { flex-direction: column-reverse; height: 100dvh; }
+  body aside, body.closed aside { width: 100%; flex-direction: row; padding: 4px; }
+  aside nav { flex: 1; flex-direction: row; justify-content: space-around; }
+  aside em, aside > button[data-a=menu], .clock-box { display: none; }
+  .wrap { flex: 1; min-height: 0; height: auto; }
+  header { padding: 8px; }
+  .top-bar #logo { height: 36px; }
+  #areas button { font-size: 15px; padding: 8px 10px; }
+  .ciro-box { white-space: normal; font-size: 12px; }
+  .rep-split { grid-template-columns: 1fr; }
+}
