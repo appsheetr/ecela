@@ -604,3 +604,37 @@ dialog:not(#dfis):not(#dadisyon) button[data-a="cancel"]:not(.modal-close) {
   color: #fff;
   font-weight: 800;
 }
+
+#logo {
+  width: 100%;
+  display: block;
+  border-radius: 10px;
+}
+
+/* Açık tema: sol menü beyaz */
+:root[data-theme=light] aside {
+  background: #fff;
+  border-right: 1px solid var(--line);
+}
+
+/* Üst bar: logo solda, butonlar ortada */
+.top-bar #logo {
+  width: auto;
+  height: 64px;
+  border-radius: 10px;
+}
+
+.top-bar #areas {
+  flex: 1;
+  justify-content: center;
+}
+
+/* Açık tema: üst bar beyaz */
+:root[data-theme=light] .wrap > header {
+  background: #fff;
+}
+
+:root[data-theme=light] .wrap > header,
+:root[data-theme=light] .top-right {
+  background: #fff !important;
+}

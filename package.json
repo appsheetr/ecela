@@ -1,7 +1,7 @@
 {
   "name": "ecela",
   "productName": "ecela",
-  "version": "1.0.1",
+  "version": "1.1.4",
   "description": "ecela oyun alanı ve kafeterya adisyon uygulaması",
   "author": "ecela",
   "main": "main.js",
@@ -21,7 +21,8 @@
       "main.js",
       "preload.js",
       "style.css",
-      "app.js"
+      "app.js",
+      "image/**"
     ],
     "directories": {
       "output": "dist"

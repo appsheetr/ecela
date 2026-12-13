@@ -373,6 +373,8 @@ function render() {
     .join('');
 
   document.documentElement.dataset.theme = S.dark ? 'dark' : 'light';
+  const logo = $('logo');
+if (logo) logo.src = S.dark ? 'image/logo/logo-seffaf.png' : 'image/logo/logo-beyaz.jpeg';
  
 
   $('areas').innerHTML = tab == 'Anasayfa'
