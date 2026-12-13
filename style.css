@@ -761,3 +761,75 @@ dialog form{gap:12px}
   border-color: #16a34a;
   color: #fff;
 }
+
+/* Adisyon satırı ve Kapat butonu */
+.ad-sag {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.ad-x {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+dialog.adisyon-modal .modal-close {
+  width: auto;
+  padding: 8px 18px;
+  font-size: 15px;
+}
+
+dialog.adisyon-modal h2:first-of-type {
+  padding-right: 100px;
+}
+
+/* Kayıt Aç penceresi */
+#dkid {
+  width: min(420px, 92vw);
+  overflow-x: hidden;
+}
+
+#kid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#kid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 700;
+}
+
+#kid-preset {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+/* Kapat butonunun altında boşluk */
+dialog.adisyon-modal #adisyon-body > h2:first-child {
+  min-height: 44px;
+  line-height: 44px;
+  margin: 0 0 18px;
+}
+
+/* Fiş: beyaz kâğıt görünümü */
+#dfis { width: min(380px, 92vw); background: #fff; color: #2b2340; }
+.fis-paper { text-align: center; }
+.fis-logo { display: block; width: 170px; max-width: 70%; margin: 0 auto 12px; }
+.fis-bilgi { display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px; border-bottom: 2px dashed #cfc7e3; }
+.fis-satir { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; text-align: left; border-bottom: 1px solid #eee9f7; }
+.fis-toplam { display: flex; justify-content: space-between; margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: #f1ecfd; font: 800 22px 'Baloo 2', system-ui; }
+.fis-not { margin: 16px 0; }
+.fis-not small { color: #6c6485; }
+#dfis .row { justify-content: center; }
+#dfis button:not(.p) { background: #eee9fc; color: #31284a; border-color: #ddd4f5; }
+
+@media print {
+  .fis-logo { width: 45mm; }
+  .fis-toplam { background: none; padding: 8px 0; border-top: 2px solid #000; border-radius: 0; }
+}

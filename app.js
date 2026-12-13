@@ -31,7 +31,7 @@ S.kidsLog = S.kidsLog || [];
 S.open = S.open || {};
 
 let tab = 'Anasayfa';
-let area = '';
+let area = 'o';
 let sel = 0;
 let arm = '';
 let kidTab = 'ok';
@@ -156,12 +156,21 @@ if ($('dc')) {
 // Fiş Gösterimi ve Yazdırma
 function fis(ad, l, t) {
   $('fis').innerHTML = `
-    <h2>ecela</h2>
-    <p>Oyun Parkı & Kafe<br>${new Date(t).toLocaleString('tr-TR')}<br>${esc(ad)}</p>
-    ${l.map(x => `<div class="line"><span>${x.q} × ${esc(x.n)}</span><span>${tl(x.f * x.q)}</span></div>`).join('')}
-    <h2>Toplam: ${tl(total(l))}</h2>
-    <p>Mali değeri yoktur. Teşekkür ederiz.</p>
-  `;
+  <div class="fis-paper">
+    <img class="fis-logo" src="image/logo/genel-logo-beyaz.jpeg" alt="ecela">
+    <div class="fis-bilgi">
+      <b>${esc(ad)}</b>
+      <span>${new Date(t).toLocaleString('tr-TR')}</span>
+    </div>
+    ${l.map(x => `
+      <div class="fis-satir">
+        <span>${x.q} × ${esc(x.n)} (${tl(x.f)})</span>
+        <b>${tl(x.f * x.q)}</b>
+      </div>`).join('')}
+    <div class="fis-toplam"><span>Toplam</span><span>${tl(total(l))}</span></div>
+    <p class="fis-not">Teşekkür ederiz, yine bekleriz!<br><small>Mali değeri yoktur.</small></p>
+  </div>
+`;
 
   $('fisb').innerHTML =
     (location.protocol == 'file:'
@@ -302,9 +311,12 @@ function syncAdisyon() {
       ${
         l.map((x, i) => `
           <div class="line">
-            <span>${x.q} × ${esc(x.n)}</span>
-            <span>${tl(x.f * x.q)} ${btn('del|' + i, 'Çıkar')}</span>
-          </div>
+          <span>${x.q} × ${esc(x.n)} (${tl(x.f)})</span>
+          <span class="ad-sag">
+            <b>${tl(x.f * x.q)}</b>
+            <button type="button" class="ad-x" data-a="del|${i}" aria-label="Çıkar">✕</button>
+          </span>
+        </div>
         `).join('') || '<small>Aşağıdan ürün ekleyin.</small>'
       }
       <h2>Toplam: ${tl(total(l))}</h2>
@@ -339,6 +351,41 @@ function syncAdisyon() {
       ${btn(kid ? 'cancelkid|' + S.kids.indexOf(kid) : 'cancelmasa|' + sel, 'İptal/Sil', 'cancel-acc')}
     </div>
   `;
+}
+
+let prodSearch = '';
+
+let prodEdit = -1;
+
+function prodRows() {
+  const q = prodSearch.trim().toLocaleLowerCase('tr-TR');
+  const cell = (id, label, val) =>
+    `<input id="${id}" aria-label="${label}" value="${esc(val)}">`;
+
+  return S.prod
+    .map((p, i) => ({ p, i }))
+    .filter(x => String(x.p.n).toLocaleLowerCase('tr-TR').includes(q))
+    .map(({ p, i }) => i === prodEdit ? `
+      <tr>
+        <td>${cell('pe-n', 'Ürün adı', p.n)}</td>
+        <td>${cell('pe-f', 'Fiyat', String(p.f).replace('.', ','))}</td>
+        <td>${cell('pe-a', 'Açıklama', p.a || '')}</td>
+        <td style="text-align:right">
+          ${btn('psave|' + i, 'Kaydet', 'p')}
+          ${btn('pcancel', 'Vazgeç')}
+        </td>
+      </tr>
+    ` : `
+      <tr>
+        <td><b>${esc(p.n)}</b></td>
+        <td>${tl(p.f)}</td>
+        <td>${esc(p.a || '-')}</td>
+        <td style="text-align:right">
+          ${btn('pedit|' + i, 'Düzenle', 'cancel-sm')}
+          ${btn('rm|' + i, 'Sil', 'cancel-sm')}
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="4"><small>Ürün bulunamadı.</small></td></tr>';
 }
 
 // Ana Ekran Çizimi
@@ -554,28 +601,27 @@ if (logo) logo.src = S.dark ? 'image/logo/genel-logo-seffaf.png' : 'image/logo/g
   }
   if (tab == 'Muhasebe') h = muhHtml();
   if (tab == 'Ürünler') {
-    h = `
-      <div class="page-head">
-        <h2>Ürünler</h2>
-        <form id="prod">
-          ${inp('n', 'Ürün adı')}
-          ${inp('f', 'Fiyat', 'number')}
-          ${inp('a', 'Açıklama', 'text', '')}
-          <button class="p">Ürünü kaydet</button>
-        </form>
+  h = `
+    <div class="page-head">
+      <h2>Ürünler</h2>
+      <form id="prod">
+        ${inp('n', 'Ürün adı')}
+        ${inp('f', 'Fiyat', 'number')}
+        ${inp('a', 'Açıklama', 'text', '')}
+        <button class="p">Ürünü kaydet</button>
+      </form>
+      <div class="row" style="margin-top:12px">
+        <input type="search" id="prod-search" placeholder="🔍 Ürün adı ara…" aria-label="Ürün adı ara" value="${esc(prodSearch)}">
       </div>
-      <div class="grid">
-        ${S.prod.map((p, i) => `
-          <div class="card">
-            <b>${esc(p.n)}</b><br>
-            ${tl(p.f)}<br>
-            <small>${esc(p.a)}</small><br>
-            ${btn('rm|' + i, 'Sil')}
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
+    </div>
+    <div class="kids-table-wrap">
+      <table class="kids-table">
+        <thead><tr><th>Ürün</th><th>Fiyat</th><th>Açıklama</th><th></th></tr></thead>
+        <tbody id="prod-tbody">${prodRows()}</tbody>
+      </table>
+    </div>
+  `;
+}
 
   if (tab == 'Ayarlar') {
     const priceFields = [
@@ -1062,6 +1108,26 @@ document.addEventListener('click', e => {
   return;
 }
 
+  if (c == 'pedit' || c == 'pcancel') {
+  prodEdit = c == 'pedit' ? i : -1;
+  render();
+  return;
+}
+
+if (c == 'psave') {
+  const n = $('pe-n').value.trim();
+  const raw = $('pe-f').value.trim();
+  const a2 = $('pe-a').value.trim();
+  if (!n || !/^\d+([.,]\d{1,2})?$/.test(raw)) {
+    ask('Ürün adı boş olamaz ve fiyat geçerli bir sayı olmalı (örn. 25 veya 25,50).', () => {});
+    return;
+  }
+  S.prod[i] = { n, f: num(raw), a: a2 };
+  prodEdit = -1;
+  save();
+  return;
+}
+
   const run = () => {
     if (c == 'kfilter-reset') {
       kidQName = '';
@@ -1249,7 +1315,10 @@ document.addEventListener('click', e => {
       return;
     }
 
-    if (c == 'rm') S.prod.splice(i, 1);
+    if (c == 'rm') {
+  S.prod.splice(i, 1);
+  prodEdit = -1;
+}
 
     if (c == 'ext') {
       const k = S.kids[i];
@@ -1556,6 +1625,12 @@ document.addEventListener('input', e => {
   if (el.id == 'kid-search') {
   kidSearch = el.value;
   tick();
+  return;
+}
+
+  if (el.id == 'prod-search') {
+  prodSearch = el.value;
+  $('prod-tbody').innerHTML = prodRows();
   return;
 }
 
