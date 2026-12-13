@@ -19,7 +19,9 @@
     "files": [
       "index.html",
       "main.js",
-      "preload.js"
+      "preload.js",
+      "style.css",
+      "app.js"
     ],
     "directories": {
       "output": "dist"
